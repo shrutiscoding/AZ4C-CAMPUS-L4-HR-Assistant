@@ -179,9 +179,7 @@ data/
 **Important:**
 
 - Use your own AZ4C invitation email address.
-- Do not manually edit the generated dataset files.
 - Generate the dataset before running the tests.
-- Do not commit personalized generated data unless the assignment specifically requires it.
 
 ## Running Tests
 
