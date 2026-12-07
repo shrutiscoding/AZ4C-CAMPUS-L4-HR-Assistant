@@ -54,8 +54,8 @@ AZ4C-CAMPUS-L4-HR-Assistant/
 │
 ├── data/
 │   ├── generate.py
-│   ├── handbook.md
-│   └── sample_qa.json
+│   ├── handbook.md          # Generated locally
+│   └── sample_qa.json       # Generated locally
 │
 ├── tests/
 │   ├── test_custom_evaluation.py
@@ -152,6 +152,36 @@ Windows CMD:
 ```cmd
 python -m pip install -r requirements.txt
 ```
+
+## Generate the Personalized Dataset
+
+The employee handbook and sample question-answer dataset are personalized for each student using the email address associated with their AZ4C assignment invitation.
+
+These generated files are not included in the GitHub repository. Generate them before running the assistant or its tests.
+
+If the dataset has not already been generated, run:
+
+```bash
+python data/generate.py --me your.email@example.com
+```
+
+Replace `your.email@example.com` with the email address used to receive your AZ4C assignment invitation.
+
+The script generates:
+
+```text
+data/
+├── generate.py
+├── handbook.md
+└── sample_qa.json
+```
+
+**Important:**
+
+- Use your own AZ4C invitation email address.
+- Do not manually edit the generated dataset files.
+- Generate the dataset before running the tests.
+- Do not commit personalized generated data unless the assignment specifically requires it.
 
 ## Running Tests
 
@@ -250,8 +280,9 @@ The implementation was reviewed and tested, and the design decisions will be exp
 
 ## Author
 
-Developed as part of the AZ4C Campus Assignment – Level 4.
+**Shruti Chougale**
 
 **Project:** HR Policy Assistant  
+**Assignment:** AZ4C Campus Assignment – Level 4  
 **Language:** Python  
 **Domain:** Human Resources / Policy Question Answering
