@@ -245,6 +245,62 @@ See [RESEARCH.md](RESEARCH.md) for the comparison of chunking and retrieval appr
 
 **Solution:** Added a refusal response for questions that cannot be answered safely from the handbook.
 
+## Example Execution – HR Policy Assistant
+
+The following example demonstrates the HR Policy Assistant answering a work-from-home question using the generated employee handbook.
+
+### Run the Assistant
+
+Open the Python interpreter from the project root:
+
+```cmd
+python
+```
+
+Import the `answer` function and ask a question:
+
+```python
+from assistant import answer
+
+print(answer("Can I work from home on Wednesday?"))
+```
+
+### Actual Console Output
+
+```text
+Python 3.11.3 (tags/v3.11.3:f3909b8, Apr  4 2023, 23:49:59)
+[MSC v.1934 64 bit (AMD64)] on win32
+
+>>> from assistant import answer
+
+>>> print(answer("Can I work from home on Wednesday?"))
+
+{
+    'answer': 'You may work from home up to 3 days a week, but not on the anchor day, Wednesday, when everyone comes to the office. Record your work-from-home days on the HR portal by the previous evening. Unused work-from-home days do not carry over to the next week. (Section 5.1)',
+    'section': '5.1 Hybrid work policy'
+}
+```
+
+### Understanding the Output
+
+The assistant returns a Python dictionary containing:
+
+| Field | Description |
+|---|---|
+| `answer` | The policy-based response retrieved from the employee handbook |
+| `section` | The relevant handbook section used to answer the question |
+
+**What this demonstrates:**
+
+1. The user asks a question in natural language.
+2. The assistant retrieves the relevant hybrid work policy.
+3. It identifies the Wednesday anchor-day restriction.
+4. It includes the applicable work-from-home conditions.
+5. It returns the answer with the source section reference.
+
+This demonstrates handbook-based retrieval and traceable question answering without requiring employees to manually search the entire handbook.
+
+
 ## Future Improvements
 
 - Implement hybrid keyword and vector retrieval.
