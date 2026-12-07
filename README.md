@@ -1,185 +1,257 @@
-# AZ4C Campus Assignment, Level 4: HR policy assistant
 
-Welcome. This is the level 4 problem in AZ4C's campus drive. It should take **about 15 to 20 hours**, and you have
-**4 days** to submit it. You only need free tools: Python 3.10 or newer, Git and a GitHub account. A free local
-model (Ollama) is optional.
+# AZ4C Campus Assignment – Level 4: HR Policy Assistant
 
-Level 4 is hard on purpose. **An unfinished solution with clear reasoning can score more than a finished level 1.**
-If you run out of time, stop, and write down what works, what doesn't, and what you would do next.
+## Project Overview
 
-> **Keep the `assistant` folder and its function names as they are.** Our hidden tests run your code through
-> them, so a renamed or moved folder can't be graded. Add your own files and modules around them. We grade
-> one problem: if you started another level first, delete that level's folder before you hand in.
+The HR Policy Assistant is a Python-based question-answering system developed for the AZ4C Campus Assignment, Level 4.
 
-## The business problem
+The project addresses a common HR problem: employees often need information from a long employee handbook about leave policies, work-from-home rules, travel allowances, notice periods and other company policies.
 
-Tarangini Softworks (a made-up company) has 1,200 employees and a long employee handbook: 25 chapters, over 100
-numbered sections, tables and appendices. Every day HR answers
-the same questions: "How many leaves do I have?", "Can I work from home on Friday?", "What is the hotel limit in
-Pune?". The answers are all in the handbook, but nobody reads it.
+Instead of manually searching the handbook, employees can ask questions in natural language and receive answers based on the handbook.
 
-HR wants an assistant that:
+### Business Problem
 
-1. answers **only from the handbook**, never from general knowledge;
-2. says **which section** the answer comes from (for example "4.2 Earned leave"), so people can check it;
-3. replies **"Please ask HR"** when the handbook doesn't cover the question, instead of guessing.
+Tarangini Softworks has 1,200 employees and an employee handbook containing multiple chapters, numbered sections, tables and appendices.
 
-A wrong answer here is worse than no answer: an employee who is told the wrong notice period can lose money.
+HR regularly receives questions such as:
 
-## Get started
+- How many earned leaves do I get?
+- Can I work from home on Friday?
+- What is the hotel allowance limit?
+- What is the notice period during probation?
 
-```bash
-python data/generate.py --me your.email@example.com   # use the email your invitation was sent to
-pip install -r requirements.txt
-python -m pytest            # the sample tests: they fail until you write your code
+The objective is to build an assistant that retrieves the relevant handbook information and provides reliable, traceable answers.
+
+## Project Objectives
+
+1. Answer questions using only the employee handbook.
+2. Retrieve the most relevant policy section.
+3. Include the section number in every supported answer.
+4. Avoid generating unsupported or misleading information.
+5. Respond with "Please ask HR" when the handbook does not contain sufficient information.
+6. Handle exceptions, calculations, multiple conditions and outdated policies.
+
+## Technologies Used
+
+- Python 3.10+
+- Regular Expressions
+- Keyword-based Retrieval
+- Pytest
+- OpenAI-compatible LLM integration (optional)
+- Git and GitHub
+
+## Project Structure
+
+```text
+AZ4C-CAMPUS-L4-HR-Assistant/
+│
+├── assistant/
+│   ├── __init__.py
+│   ├── parser.py
+│   ├── retriever.py
+│   ├── qa.py
+│   └── llm.py
+│
+├── data/
+│   ├── generate.py
+│   ├── handbook.md
+│   └── sample_qa.json
+│
+├── tests/
+│   ├── test_custom_evaluation.py
+│   ├── test_llm_integration.py
+│   ├── test_phase2_qa.py
+│   ├── test_parser.py
+│   └── test_sample.py
+│
+├── .gitignore
+├── README.md
+├── RESEARCH.md
+└── requirements.txt
 ```
 
-`generate.py` makes **your own** `data/handbook.md` and `data/sample_qa.json`. Every student's handbook has
-different numbers, so please use the email your invitation was sent to.
+## How the Assistant Works
 
-Read the handbook before you write code. Look for the tricky parts: an old policy replaced by a new one, exceptions,
-tables, sections that look alike, worked examples.
+The assistant follows a handbook-based question-answering process.
 
-## Step 1: research first (RESEARCH.md)
+1. **Handbook Loading:** Reads the employee handbook using `load_handbook()`.
+2. **Parsing:** Identifies policy sections and preserves their section numbers and headings.
+3. **Retrieval:** Uses keyword matching and section-specific selection to identify relevant policy content.
+4. **Answer Processing:** Extracts relevant policy information and handles supported calculations, exceptions and cross-references.
+5. **Response Validation:** Checks whether the handbook contains enough information to answer.
+6. **Final Answer:** Returns the answer along with its corresponding policy section, or asks the employee to contact HR.
 
-Before you build, find out how this is usually done, and fill in `RESEARCH.md` (one page). Compare at least:
+## Key Features
 
-- **Chunking:** how to split a long document (by heading, by fixed size, with overlap...). What goes wrong with each?
-- **Retrieval:** keyword search (for example BM25), vector search (embeddings), and hybrid (both). Which fits a
-  handbook full of numbers and section names?
-- **Stopping made-up answers:** how does your assistant know when the handbook doesn't answer the question?
-- **Your test set:** write **at least 20 questions** with the right answer and section (include some the handbook
-  does not cover, and some phrased differently from the handbook). Report your own accuracy on them.
+- Section-based handbook retrieval.
+- Dynamic extraction of policy values.
+- Policy-specific question handling.
+- Support for differently phrased questions.
+- Handling of multiple policy conditions.
+- Calculation and allowance clarification.
+- Current-policy prioritization over superseded policies.
+- Refusal of unsupported questions.
+- Section references for traceability.
+- Optional OpenAI-compatible LLM integration.
 
-## Step 2: build the assistant
+## Example Questions
 
-Write `answer(question)` in `assistant/qa.py`. Its docstring is the contract:
+**Question 1:**
 
-```python
-answer("How many earned leaves do I get?")
-# {"answer": "You get 18 days of earned leave a year.", "section": "4.2 Earned leave"}
+How many earned leaves are provided annually?
 
-answer("Does the company pay for my gym?")
-# {"answer": "The handbook does not cover this. Please ask HR.", "section": None}
-```
+**Expected response format:**
 
-You choose the method. Some options:
+The answer is retrieved from the relevant earned-leave policy, with its section reference.
 
-- **No model:** keyword retrieval plus rules to pull out the right sentence. Free, fast, and you can explain every
-  answer.
-- **With a model:** retrieve the right sections, then ask a model to answer from them only. `assistant/llm.py` calls
-  any OpenAI-compatible endpoint (Ollama on your laptop is free; Azure for Students also works). Read its docstring.
+**Question 2:**
 
-You may use any library (list it in `requirements.txt`). Two rules:
+Can I work from home during a family emergency?
 
-- Always read the handbook with `load_handbook()`: we test on a handbook you have not seen (same sections, different
-  numbers), so answers typed into your code will be wrong.
-- We test with **our own model settings** (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`), so don't hard-code yours, and
-  never commit an API key.
+The assistant retrieves the relevant WFH policy and its approval conditions.
 
-## Deliverables
+**Question 3:**
 
-1. A **public GitHub repository** with your code, your own tests in `tests/`, and this README with your notes below.
-2. `RESEARCH.md`, filled in.
-3. A **video of at most 5 minutes** (screen and voice): run your assistant on a few questions, including one it
-   should refuse, and explain one design choice in your own words. Upload it unlisted to YouTube, Loom or Google
-   Drive.
+Does the company pay for gym membership?
 
-## How we score (100 points, plus a level 4 bonus of 15)
+**Expected response:**
 
-| Part | Points |
-| --- | --- |
-| Hidden tests: 30 questions on a handbook you haven't seen (right fact, right section, "ask HR" when it isn't there) | 50 |
-| RESEARCH.md: what you compared, what you chose and why, your accuracy on your own test set | 15 |
-| Video | 15 |
-| Code quality | 10 |
-| Your own tests | 5 |
-| README notes and an honest AI-use note | 5 |
+The handbook does not cover this. Please ask HR.
 
-In the hidden tests, **a made-up answer to a question the handbook doesn't cover costs you points**; "Please ask HR"
-does not. Some questions are phrased differently from the handbook, some have two parts, and some try to trick the
-assistant.
+## Installation and Setup
 
-## Rules
+### Requirements
 
-- Your own work. AI tools (ChatGPT, Copilot, others) are allowed: say how you used them in your notes. Be honest: it
-  counts, and you must be able to explain your code in the video.
-- Don't edit the generated data files. Don't commit API keys.
-
-## Submit
-
-Push your work to a public GitHub repository, then use the submit link in your invitation email to send us the
-repository link and the video link before the deadline.
-
-
-## Your notes
-
-### 1. How to run the assistant
-
-**Requirements:**
 - Python 3.10 or newer
 - Git
-- Required Python packages listed in `requirements.txt`
+- GitHub account
 
-**Setup (Windows CMD):**
+### 1. Clone the repository
 
 ```cmd
 git clone <your-github-repository-url>
-cd AZ4C-CAMPUS-L4-hr-assistant-starter
+cd AZ4C-CAMPUS-L4-HR-Assistant
+```
 
+### 2. Create a virtual environment
+
+```cmd
 python -m venv .venv
-.venv\Scripts\activate
+```
 
+### 3. Activate the environment
+
+Windows CMD:
+
+```cmd
+.venv\Scripts\activate
+```
+
+### 4. Install dependencies
+
+```cmd
 python -m pip install -r requirements.txt
 ```
 
-**Run tests:**
+## Running Tests
+
+Run the complete test suite:
 
 ```cmd
 python -m pytest -v
 ```
 
-**Run the assistant:**
+The tests cover:
 
-Use the project's supported entry point or test script to ask questions. The assistant reads the employee handbook through `load_handbook()`.
+- Handbook parsing
+- Policy retrieval
+- Question answering
+- Unsupported questions
+- Custom evaluation
+- LLM integration
 
-### 2. What was difficult and how I solved it
+## Testing Results
 
-The main challenge was retrieving the correct policy section when employees asked questions using different wording.
+Latest recorded results:
 
-I addressed this using:
-- Section-based handbook parsing to preserve policy headings and section numbers.
-- Keyword-based retrieval to find relevant policy sections.
-- Special handling for common HR topics such as leave, work from home, travel allowances and notice periods.
-- Dynamic extraction of policy values instead of hardcoding numbers.
-- Cross-section handling for questions involving multiple rules.
-- Handling of outdated policies so that current policy sections take priority over superseded appendix content.
-- A refusal response when the handbook does not contain enough information to answer safely.
+| Test Category | Result |
+|---|---:|
+| Full test suite | 61/61 passed |
+| Custom evaluation | 30/30 passed |
 
-Another challenge was handling calculations and exceptions. I added policy-specific logic and tested examples such as hotel allowance increases, leave eligibility and client-site deputation.
+These are automated test results. They should not be interpreted as independently measured factual accuracy or hidden-test performance.
 
-### 3. Testing and results
+## Research and Design Decisions
 
-The project includes automated tests covering retrieval, question parsing, policy answers, unsupported questions and LLM integration.
+The project uses section-heading-based chunking because the handbook already contains numbered policy sections.
 
-Latest test results:
+Keyword-based retrieval was selected because HR handbooks contain exact terms, section numbers, amounts and policy names. It is lightweight and does not require an external embedding service.
 
-- Full test suite: **61/61 passed**
-- Custom evaluation tests: **30/30 passed**
+The implementation also uses policy-specific handling for common questions and prioritizes current policy sections over superseded appendix content.
 
-These results represent automated test checks, not a separately measured factual-accuracy percentage.
+See [RESEARCH.md](RESEARCH.md) for the comparison of chunking and retrieval approaches, evaluation methodology, limitations and future improvements.
 
-### 4. What I would improve with more time
+## Challenges and Solutions
 
-- Add hybrid keyword and vector-based retrieval.
-- Improve handling of complex questions involving several policy sections.
-- Expand the evaluation dataset with more employee questions.
+### 1. Retrieving the Correct Policy
+
+**Challenge:** Employees may ask questions using words different from those used in the handbook.
+
+**Solution:** Implemented section-based parsing, keyword retrieval and policy-specific question handling.
+
+### 2. Handling Multiple Conditions
+
+**Challenge:** Some questions involve multiple rules, exceptions or calculations.
+
+**Solution:** Added question-specific handling and cross-section references for relevant HR policies.
+
+### 3. Avoiding Outdated Policies
+
+**Challenge:** The handbook contains older policy information that has been replaced.
+
+**Solution:** Added handling to prioritize current policy sections over superseded appendix content.
+
+### 4. Preventing Unsupported Answers
+
+**Challenge:** The assistant must not invent an answer when the handbook does not provide the information.
+
+**Solution:** Added a refusal response for questions that cannot be answered safely from the handbook.
+
+## Future Improvements
+
+- Implement hybrid keyword and vector retrieval.
+- Improve semantic matching for differently phrased questions.
+- Expand the evaluation dataset.
 - Measure factual accuracy, section accuracy and refusal accuracy independently.
+- Improve handling of complex multi-section questions.
 - Add a simple web interface for employees.
-- Improve conversational follow-up questions and clarification handling.
+- Improve conversational follow-up and clarification handling.
 
-### 5. AI tools used
+## AI Tools Used
 
-I used ChatGPT as a development assistant to understand the assignment, compare retrieval approaches, discuss implementation ideas, debug errors, review code and improve documentation and test coverage.
+ChatGPT was used as a development assistant to:
 
-I reviewed and tested the implementation and will explain the retrieval approach, policy handling and design decisions in my project presentation.
+- Understand the assignment requirements.
+- Compare document chunking and retrieval approaches.
+- Discuss implementation strategies.
+- Debug errors and review code.
+- Improve test coverage and documentation.
+
+The implementation was reviewed and tested, and the design decisions will be explained during the project demonstration.
+
+## Assignment Deliverables
+
+- Python HR Policy Assistant.
+- Employee handbook-based retrieval.
+- Automated tests in the `tests/` directory.
+- Research documentation in `RESEARCH.md`.
+- Public GitHub repository.
+- Demonstration video (maximum 5 minutes).
+
+## Author
+
+Developed as part of the AZ4C Campus Assignment – Level 4.
+
+**Project:** HR Policy Assistant  
+**Language:** Python  
+**Domain:** Human Resources / Policy Question Answering
